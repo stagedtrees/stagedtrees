@@ -57,21 +57,21 @@ as_sevt.parentslist <- function(x, order = NULL, values = NULL, ...) {
     order <- topo_sort_parentslist(x)
   }
   if (is.null(values)) {
-    values <- lapply(x, function(vv) {
-      if (is.null(vv$values)) {
+    values <- sapply(names(x), function(nn) {
+      if (is.null(x[[nn]]$values)) {
         cli::cli_warn(c("Missing values for
-                        variable {.value {vv}}, binary variable is assumed."))
+                        variable {.var {nn}}, binary variable is assumed."))
         c(0, 1)
       } else {
-        vv$values
+        x[[nn]]$values
       }
-    })
+    }, simplify = FALSE, USE.NAMES = TRUE)
   } else { ## combine values with info in the parentslist object
     values <- sapply(names(x), function(nn) {
       if (is.null(values[[nn]])) {
         if (is.null(x[[nn]]$values)) {
           cli::cli_warn(c("Missing values for
-                        variable {.value {nn}}, binary variable is assumed."))
+                        variable {.var {nn}}, binary variable is assumed."))
           c(0, 1)
         } else {
           x[[nn]]$values
