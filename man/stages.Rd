@@ -39,7 +39,8 @@ stages(object) <- value
 
 \item{value}{the stages replacement value.}
 
-\item{i}{index of variables in the tree.}
+\item{i}{index of variables in the tree: their names, or their
+positions in the order of the tree (1 the first, 2 the second).}
 
 \item{fit}{logical, if TRUE (default) the model will be re-fitted.}
 }
@@ -77,6 +78,10 @@ a stage via the corresponding path from root
 (similar to \code{\link{get_stage}}); a path is
 recognized as such if named or if of length > 2.
 
+Variables can also be given by their position in the order of the
+tree, so \code{stages(object)[1:2]} extracts the stages of the
+first two variables.
+
 \code{stages(object)[var, context]} extracts multiple stages
 corresponding to a variable and eventually filtered by
 a specific context on the preceding variables.
@@ -101,6 +106,9 @@ stages(mod)[["Survived"]]
 
 # stages of Survived and Age
 stages(mod)[c("Survived", "Age")]
+
+# the same, by position in the order of the tree
+stages(mod)[4:3]
 
 # stages of Survived in the context Class 2nd or 3rd
 stages(mod)["Survived", Class = c("2nd", "3rd")]

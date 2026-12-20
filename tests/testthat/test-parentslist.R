@@ -62,3 +62,9 @@ test_that("as_parentslist for more complex sevt", {
     c("Mentor", "Married", "Kids", "Gender", "Articles")
   )
 })
+
+test_that("as_parentslist warning on a non DAG says how to silence it", {
+  sev <- sev.f
+  sev$stages$Z <- c("s1", "s2", "s2", "s1")
+  expect_warning(as_parentslist(sev), "silence this warning")
+})

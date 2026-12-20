@@ -8,6 +8,16 @@
    or the other way round, is now an informative error instead of a
    low-level one, or of a silently wrong fit when the names differed
    altogether.
+* `stages(object)[i]` now also selects variables by their position in the
+   order of the tree, as for a list (`stages(mod)[1:2]` gives the stages of
+   the first two variables). The same holds for `[<-` and `[[<-`. A
+   numeric `i` failed with an internal cli error, and so did any call
+   which passed a numeric vector of variables to a function checking them.
+   An index outside the variables of the tree is now an informative error.
+* fixed the warning of `as_sevt` for a `parentslist` without `values`,
+   which printed the parents and stages of the variable instead of its
+   name.
+* fixed the typo "worning" in the warning of `as_parentslist`.
 
 * fixed `predict` returning `NA` for every class value when one candidate
    was unreachable (probability zero) and its path then went through a

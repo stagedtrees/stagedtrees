@@ -5,7 +5,8 @@
 #' @param object an object of class \code{sevt}.
 #' @param x an object of class \code{sevt.stgs}
 #'          (obtained by \code{stages(object)}).
-#' @param i index of variables in the tree.
+#' @param i index of variables in the tree: their names, or their
+#'          positions in the order of the tree (1 the first, 2 the second).
 #' @param ... a path or context in the event tree.
 #' @param value the stages replacement value.
 #' @param fit logical, if TRUE (default) the model will be re-fitted.
@@ -37,6 +38,10 @@
 #' (similar to \code{\link{get_stage}}); a path is
 #' recognized as such if named or if of length > 2.
 #'
+#' Variables can also be given by their position in the order of the
+#' tree, so \code{stages(object)[1:2]} extracts the stages of the
+#' first two variables.
+#'
 #' \code{stages(object)[var, context]} extracts multiple stages
 #' corresponding to a variable and eventually filtered by
 #' a specific context on the preceding variables.
@@ -60,6 +65,9 @@
 #'
 #' # stages of Survived and Age
 #' stages(mod)[c("Survived", "Age")]
+#'
+#' # the same, by position in the order of the tree
+#' stages(mod)[4:3]
 #'
 #' # stages of Survived in the context Class 2nd or 3rd
 #' stages(mod)["Survived", Class = c("2nd", "3rd")]
@@ -126,10 +134,30 @@ print.sevt.stgs <- function(x, ..., max = 5) {
   }
 }
 
+## Turn a numeric index of variables (1 the first, 2 the second, ...) into
+## their names, and check that the variables exist.
+stgs_vars <- function(i, x, arg = rlang::caller_arg(i),
+                      call = rlang::caller_env()) {
+  vv <- names(attr(x, "tree"))
+  if (is.numeric(i)) {
+    ok <- !is.na(i) & i == round(i) & i >= 1 & i <= length(vv)
+    if (!all(ok)) {
+      cli::cli_abort(c(
+        "A numeric {.arg {arg}} must index variables between 1 and
+        {length(vv)}.",
+        "x" = "You've supplied {.val {i[!ok]}}."
+      ), call = call)
+    }
+    i <- vv[i]
+  }
+  check_scope(i, x, arg1 = arg, arg2 = "x", call = call)
+  i
+}
+
 #' @rdname stages
 #' @export
 "[.sevt.stgs" <- function(x, i, ...) {
-  check_scope(i, x)
+  i <- stgs_vars(i, x)
   narg <- ...length()
   if (narg == 0) {
     # we assume here i are  variables
@@ -164,7 +192,7 @@ print.sevt.stgs <- function(x, ..., max = 5) {
 #' @rdname stages
 #' @export
 "[<-.sevt.stgs" <- function(x, i, ..., fit = TRUE, value) {
-  check_scope(i, x)
+  i <- stgs_vars(i, x)
   if (!is.character(value)) {
     cli::cli_abort(c(
       "{.arg value} must be of type character.",
@@ -258,11 +286,11 @@ print.sevt.stgs <- function(x, ..., max = 5) {
   }
   if (narg == 1 && is.null(names(arg)) &&
     length(arg[[1]]) == 1 && is.null(names(arg[[1]]))) {
-    check_scope(arg[[1]], x)
+    v <- stgs_vars(arg[[1]], x, arg = "..1")
     x <- unclass(x)
-    x[[arg[[1]]]][] <- value
+    x[[v]][] <- value
     if (fit) {
-      attr(x, "_tofit") <- arg[[1]]
+      attr(x, "_tofit") <- v
     } else {
       attr(x, "_tofit") <- FALSE
     }

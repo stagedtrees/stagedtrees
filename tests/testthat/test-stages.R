@@ -181,3 +181,34 @@ test_that("print stages", {
   expect_invisible(print(stages(mod)))
   expect_output(print(stages(mod)))
 })
+
+test_that("stages()[i] selects variables by position", {
+  mod <- full(Titanic, lambda = 1)
+  vv <- names(mod$tree)
+  expect_identical(stages(mod)[1:4], stages(mod)[vv])
+  expect_identical(stages(mod)[c(4, 2)], stages(mod)[vv[c(4, 2)]])
+  expect_identical(
+    stages(mod)[4, Class = "1st"],
+    stages(mod)["Survived", Class = "1st"]
+  )
+  m1 <- m2 <- mod
+  stages(m1)[4, Class = "1st"] <- "C1"
+  stages(m2)["Survived", Class = "1st"] <- "C1"
+  expect_identical(m1, m2)
+  m1 <- m2 <- mod
+  stages(m1)[[3]] <- "A"
+  stages(m2)[["Age"]] <- "A"
+  expect_identical(m1, m2)
+})
+
+test_that("stages()[i] with a wrong index gives a clear error", {
+  s <- stages(full(Titanic))
+  expect_error(s[5], "between 1 and 4")
+  expect_error(s[c(0, 1, 2.5)], "between 1 and 4")
+  expect_error(s[c("Age", "Foo", "Bar")], "are not among them")
+  expect_error(s["Foo"], "is not among them")
+})
+
+test_that("check_scope reports a numeric vector of variables", {
+  expect_error(check_scope(1:3, list(A = 1, B = 2)), "are not among them")
+})
