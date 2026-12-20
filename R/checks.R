@@ -226,12 +226,15 @@ check_scope <- function(x, object, arg1 = rlang::caller_arg(x),
     vvv <- names(object)
   }
   if (!all(x %in% vvv)) {
+    ## the count is given explicitly: cli takes it from the last value
+    ## otherwise, and fails on a numeric vector longer than one
+    bad <- x[!(x %in% vvv)]
     cli::cli_abort(c(
-      "{.arg {arg1}} should be a subset of the variables in  {.arg {arg2}}.",
+      "{.arg {arg1}} should be a subset of the variables in {.arg {arg2}}.",
       "x" = "You've supplied {.arg {arg2}}
       over {.val {vvv}} and
-      {.val {x[!(x %in% vvv)]}}
-      {?is/are} not among them."
+      {.val {bad}}
+      {cli::qty(length(bad))}{?is/are} not among them."
     ), call = call, arg1 = arg1, arg2 = arg2)
   }
 }

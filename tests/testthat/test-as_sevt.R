@@ -41,3 +41,18 @@ test_that("as_sevt.bn.fit", {
   bn <- bnlearn::bn.fit(bn, PhDArticles)
   expect_silent(as_sevt(bn, values = lapply(PhDArticles, levels)))
 })
+
+test_that("as_sevt warning for missing values names the variable", {
+  pl <- as_parentslist(full(Titanic), silent = TRUE)
+  for (v in names(pl)) pl[[v]]$values <- NULL
+  msgs <- character(0)
+  withCallingHandlers(as_sevt(pl), warning = function(w) {
+    msgs <<- c(msgs, conditionMessage(w))
+    invokeRestart("muffleWarning")
+  })
+  msgs <- cli::ansi_strip(msgs)
+  expect_length(msgs, 4)
+  for (v in names(pl)) {
+    expect_true(any(grepl(paste0("variable `", v, "`, binary"), msgs)))
+  }
+})

@@ -147,7 +147,7 @@ as_parentslist.sevt <- function(x, silent = FALSE, ...) {
                   partial independences detected.",
       "!" = "The input staged tree is not equivalent to a BN,
             a minimal super-model is returned.",
-      "i" = "You can silence this worning by setting
+      "i" = "You can silence this warning by setting
             {.code silent = TRUE} in {.fun stagedtrees::as_parentslist}"
     ))
   }
