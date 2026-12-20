@@ -1,5 +1,14 @@
 # dev
 
+* fixed `sevt_fit` taking the order of the levels
+   from the data and the labels from the tree. When the levels of a
+   variable in the tree were in another order than in the data, the
+   probabilities ended up on the wrong labels, with no warning. Levels are
+   now matched by name. A level which is in the tree and not in the data,
+   or the other way round, is now an informative error instead of a
+   low-level one, or of a silently wrong fit when the names differed
+   altogether.
+
 * fixed `predict` returning `NA` for every class value when one candidate
    was unreachable (probability zero) and its path then went through a
    situation with no observations, whose probabilities are `NA` with
