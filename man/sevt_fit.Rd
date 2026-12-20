@@ -57,6 +57,13 @@ In case of a partial re-fit, the \code{data} and \code{lambda} arguments
 will be ignored and the data and lambda value stored in the
 sevt object will be used (a warning is issued if such arguments are
 supplied).
+
+\if{html}{\out{<div class="sourceCode">}}\preformatted{     The levels of each variable in `data` are matched by name
+     with the levels in `object$tree`, so they may come in a
+     different order. The probabilities follow the order of the
+     tree. An error is raised if a level is in the tree and not
+     in `data`, or the other way round.
+}\if{html}{\out{</div>}}
 }
 \examples{
 

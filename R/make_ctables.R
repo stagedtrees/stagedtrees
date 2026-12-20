@@ -48,6 +48,7 @@ make_ctables <- function(object, data, useNA = "ifany") {
     data <- aperm(data, c(order, extra))
     if (length(extra) > 0) data <- rowSums(data, dims = length(order))
   }
+  data <- match_tree_levels(data, object$tree)
   ## The counts for the first i variables are the counts for the first i + 1
   ## summed over variable i + 1, so the whole set is one cascade of partial
   ## sums rather than one full sweep of the joint table per prefix.
@@ -78,4 +79,58 @@ make_ctables <- function(object, data, useNA = "ifany") {
   })
   names(ctables) <- order
   return(ctables)
+}
+
+## Put the levels of each dimension of `data` in the order of the levels of
+## `tree`, matching them by name. The ctables, and so the probabilities, are
+## built by position, so a tree whose levels are typed in another order than
+## the factor levels of the data would otherwise put every probability on the
+## wrong label, with no sign of it. The NA level added by `useNA` is kept,
+## last. A level in one and not in the other is an error.
+## `data` is a table whose dimensions are the variables of `tree`, in order,
+## or a named vector when the tree has one variable and other variables were
+## summed out by rowSums().
+match_tree_levels <- function(data, tree, call = rlang::caller_env()) {
+  isvec <- is.null(dim(data))
+  dn <- if (isvec) list(names(data)) else dimnames(data)
+  idx <- vector("list", length(tree))
+  reorder <- FALSE
+  for (k in seq_along(tree)) {
+    v <- names(tree)[k]
+    dl <- dn[[k]]
+    isna <- is.na(dl)
+    tl <- as.character(tree[[v]])
+    if (identical(dl[!isna], tl)) {
+      idx[[k]] <- seq_along(dl)
+      next
+    }
+    notree <- setdiff(dl[!isna], tl)
+    nodata <- setdiff(tl, dl[!isna])
+    if (length(notree) > 0 || length(nodata) > 0) {
+      cli::cli_abort(c(
+        "The levels of variable {.var {v}} in {.arg data} do not match
+        the levels in the tree.",
+        "i" = "Levels in the tree: {.val {tl}}.",
+        "i" = "Levels in {.arg data}: {.val {dl[!isna]}}.",
+        "x" = if (length(notree) > 0) {
+          "{.val {notree}} {cli::qty(length(notree))}{?is/are} in
+          {.arg data} but not in the tree."
+        },
+        "x" = if (length(nodata) > 0) {
+          "{.val {nodata}} {cli::qty(length(nodata))}{?is/are} in
+          the tree but not in {.arg data}."
+        }
+      ), call = call)
+    }
+    idx[[k]] <- c(match(tl, dl), which(isna))
+    reorder <- TRUE
+  }
+  if (reorder) {
+    if (isvec) {
+      data <- data[idx[[1]]]
+    } else {
+      data <- do.call("[", c(list(data), idx, list(drop = FALSE)))
+    }
+  }
+  data
 }

@@ -160,3 +160,62 @@ test_that("expand_prob matches a row-by-row fill", {
     }
   }
 })
+
+test_that("sevt_fit matches the levels of the tree and the data by name", {
+  DD <- data.frame(
+    A = factor(c("m", "f", "f", "f", "m"), levels = c("m", "f")),
+    B = factor(c("x", "y", "y", "y", "y"), levels = c("x", "y"))
+  )
+  tr <- list(A = c("f", "m"), B = c("y", "x"))
+  ref <- sevt_fit(sevt(DD, full = TRUE), data = DD, lambda = 0)
+  for (dd in list(DD, table(DD))) {
+    m <- sevt_fit(sevt(tr, full = TRUE), data = dd, lambda = 0)
+    expect_equal(prob(m, c(A = "f")), 3 / 5)
+    expect_equal(prob(m, c(A = "m", B = "x")), 1 / 5)
+    expect_equal(prob(m, c(A = "m", B = "y")), prob(ref, c(A = "m", B = "y")))
+    expect_equal(names(m$prob$B[[1]]), c("y", "x"))
+    expect_equal(logLik(m), logLik(ref))
+  }
+})
+
+test_that("sevt_fit matches levels by name with missing values", {
+  DD <- data.frame(
+    A = factor(c("m", "f", "f", NA, "m"), levels = c("m", "f")),
+    B = factor(c("x", "y", "y", "y", "y"), levels = c("x", "y"))
+  )
+  m <- sevt_fit(sevt(list(A = c("f", "m"), B = c("x", "y")), full = TRUE),
+    data = DD, lambda = 0)
+  expect_equal(as.numeric(m$ctables$A), c(2, 2))
+  expect_equal(names(m$ctables$A), c("f", "m"))
+})
+
+test_that("sevt_fit stops when the levels of the tree and data differ", {
+  DD <- data.frame(
+    A = factor(c("m", "f", "f", "f", "m"), levels = c("m", "f")),
+    B = factor(c("x", "y", "y", "y", "y"), levels = c("x", "y"))
+  )
+  expect_error(
+    sevt_fit(sevt(list(A = c("F", "M"), B = c("x", "y"))),
+      data = DD, lambda = 0),
+    "levels of variable `A`"
+  )
+  expect_error(
+    sevt_fit(sevt(list(A = c("f", "m", "o"), B = c("x", "y"))),
+      data = DD, lambda = 0),
+    "in the tree but not in `data`"
+  )
+  expect_error(
+    sevt_fit(sevt(list(A = c("f", "m"), B = "x")), data = table(DD),
+      lambda = 0),
+    "in `data` but not in the tree"
+  )
+})
+
+test_that("sevt_fit matches levels by name for one variable of a table", {
+  DD <- data.frame(
+    A = factor(c("m", "f", "f", "f", "m"), levels = c("m", "f")),
+    B = factor(c("x", "y", "y", "y", "y"), levels = c("x", "y"))
+  )
+  m <- sevt_fit(sevt(list(A = c("f", "m"))), data = table(DD), lambda = 0)
+  expect_equal(prob(m, c(A = "f")), 3 / 5)
+})
